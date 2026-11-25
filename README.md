@@ -15,7 +15,7 @@ Gebouwd met **Vue 3 + TypeScript + Vite**, **Bun**, TensorFlow.js + Teachable Ma
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Eigen Teachable Machine-model, ≥ 2 klassen, ≥ 30 foto's | 5 klassen, zie [stap 1](#1-dataset-maken). Model in `public/model/`                                     |
 | Export naar TensorFlow.js + `@teachablemachine/image`   | `src/composables/useAfvalModel.ts`                                                                      |
-| Draait op je smartphone via HTTPS                       | GitHub Pages via `.github/workflows/deploy.yml`                                                         |
+| Draait op je smartphone via HTTPS                       | Netlify via `netlify.toml`                                                                              |
 | Beloningssysteem met drempel (> 90%)                    | `src/composables/useHerkenning.ts` (drempel in `src/config.ts`), ook gecontroleerd in `firestore.rules` |
 | Bewaard in een BaaS                                     | Firebase Firestore + anonieme login, `src/services/opslag.ts`                                           |
 | Geen personen, beelden blijven op je toestel            | Zie [Privacy](#privacy-beelden-blijven-op-je-toestel)                                                   |
@@ -49,7 +49,7 @@ bun run format     # code opmaken met Prettier
 │   │   └── useHerkenning.ts      drempel, stabiliteit, één punt per voorwerp
 │   └── services/opslag.ts        Firebase of lokale opslag
 ├── firestore.rules               beveiligingsregels
-└── .github/workflows/deploy.yml  bouwt en publiceert naar GitHub Pages
+└── netlify.toml                  bouwt en publiceert naar Netlify
 ```
 
 ## 1. Dataset maken
@@ -101,12 +101,13 @@ Elk toestel krijgt zo een anonieme gebruikers-ID. Er is geen naam of e-mail nodi
 **De regels in `firestore.rules`** zorgen ervoor dat je alleen je eigen gegevens ziet, dat je punten
 per keer met precies 1 stijgen en dat een punt alleen telt bij een zekerheid van minstens 0,9.
 
-## 4. Online zetten (GitHub Pages)
+## 4. Online zetten (Netlify)
 
-1. Push het project (inclusief `public/model/` en `bun.lock`) naar GitHub.
-2. Repository → _Settings_ → _Pages_ → bij _Source_ kies je **GitHub Actions**.
-3. Bij elke push naar `main` bouwt de workflow de app en zet ze online op
-   `https://<gebruikersnaam>.github.io/<repo>/`. Dat is HTTPS, dus de camera werkt.
+1. Push het project (inclusief `public/model/`) naar GitHub.
+2. [app.netlify.com](https://app.netlify.com) → _Add new site_ → _Import an existing project_ → **GitHub**
+   → kies de repository. De instellingen komen uit `netlify.toml`, je hoeft niets in te vullen.
+3. Klik op _Deploy_. Je app staat online op `https://<naam>.netlify.app`. Dat is HTTPS, dus de camera werkt.
+4. Bij elke push naar `main` zet Netlify automatisch de nieuwe versie online.
 
 ## 5. Op je Samsung
 
