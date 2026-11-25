@@ -10,12 +10,13 @@ import type { Bak } from '@/types'
  * (Deze waarden zijn geen geheim: ze staan altijd in de webpagina. De beveiliging zit in firestore.rules.)
  */
 export const FIREBASE_CONFIG: FirebaseOptions = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyBfMUM_V5CzWikMdyHsbDhdy7bSyrcBkGc',
+  authDomain: 'waste-detection-5b665.firebaseapp.com',
+  projectId: 'waste-detection-5b665',
+  storageBucket: 'waste-detection-5b665.firebasestorage.app',
+  messagingSenderId: '486466655739',
+  appId: '1:486466655739:web:9222a2065a138fa8d4675e',
+  measurementId: 'G-LFH2Z96R5M',
 }
 
 export const CONFIG = {
