@@ -1,0 +1,64 @@
+rules_version = '2';
+
+// Beveiligingsregels voor "Waar moet het in?".
+// Plak dit in Firebase-console > Firestore Database > Regels en klik op Publiceren.
+//
+// Elk toestel logt anoniem in (Firebase Anonymous Authentication) en krijgt een eigen uid.
+// Deze regels zorgen ervoor dat:
+//  - je alleen je eigen gegevens kan lezen en schrijven
+//  - je punten per keer met precies 1 stijgen en nooit dalen
+//  - een punt alleen telt bij een zekerheid van minstens 90% (zelfde drempel als in de app)
+//  - niemand iets kan verwijderen of achteraf aanpassen
+//
+// Pas BAKKEN of DREMPEL aan in src/config.ts? Doe dat dan ook hier.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function bakken() {
+      return ['PMD', 'Papier', 'GFT', 'Restafval'];
+    }
+
+    function isEigenaar(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function geldigeGebruiker(d) {
+      return d.keys().hasOnly(['punten', 'perBak', 'bijgewerkt'])
+        && d.punten is int
+        && d.perBak is map
+        && d.perBak.keys().hasOnly(bakken())
+        && d.bijgewerkt == request.time;
+    }
+
+    // Eén document per toestel: totaal aantal punten en het aantal per vuilbak.
+    match /gebruikers/{uid} {
+      allow read: if isEigenaar(uid);
+
+      allow create: if isEigenaar(uid)
+        && geldigeGebruiker(request.resource.data)
+        && request.resource.data.punten == 1
+        && request.resource.data.perBak.size() == 1;
+
+      allow update: if isEigenaar(uid)
+        && geldigeGebruiker(request.resource.data)
+        && request.resource.data.punten == resource.data.punten + 1
+        && request.resource.data.perBak.diff(resource.data.perBak).affectedKeys().size() == 1;
+
+      allow delete: if false;
+
+      // Eén document per weggegooid voorwerp (handig voor je verslag of demo).
+      match /sorteringen/{id} {
+        allow read: if isEigenaar(uid);
+        allow create: if isEigenaar(uid)
+          && request.resource.data.keys().hasOnly(['soort', 'zekerheid', 'tijd'])
+          && request.resource.data.soort in bakken()
+          && request.resource.data.zekerheid is number
+          && request.resource.data.zekerheid >= 0.9
+          && request.resource.data.zekerheid <= 1
+          && request.resource.data.tijd == request.time;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
